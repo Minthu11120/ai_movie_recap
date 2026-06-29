@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Auto Movie Recap Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background: radial-gradient(circle at top right, #1e1b4b, #090514); }
+        .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        input[type="radio"]:checked + label { border-color: #6366f1; background: rgba(99, 102, 241, 0.15); color: #fff; }
+    </style>
+</head>
+<body class="text-gray-100 min-h-screen flex flex-col justify-between font-sans">
+
+    <header class="p-6 max-w-6xl w-full mx-auto flex justify-between items-center">
+        <div class="flex items-center space-x-3">
+            <div class="bg-indigo-600 p-2 rounded-xl text-white shadow-lg shadow-indigo-500/30">
+                <i class="fa-solid fa-clapperboard-play text-xl"></i>
+            </div>
+            <span class="text-xl font-bold tracking-wider bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">RECAP.AI</span>
+        </div>
+        <span class="text-xs bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-3 py-1 rounded-full uppercase font-semibold">Voice Custom v5.0</span>
+    </header>
+
+    <main class="flex-grow flex items-center justify-center px-4 py-8">
+        <div class="max-w-xl w-full glass rounded-3xl p-8 shadow-2xl relative overflow-hidden">
+            
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-extrabold mb-2">Auto Movie Recap Generator</h1>
+                <p class="text-gray-400 text-sm">စိတ်ကြိုက် ရုပ်ထွက်အချိုးအစားနှင့် AI အသံစတိုင်ကို ရွေးချယ်ထုတ်လုပ်ပါ။</p>
+            </div>
+
+            <form id="recapForm" class="space-y-6">
+                <div class="space-y-2">
+                    <label class="text-sm font-medium text-gray-300 block">Gemini API Key (အရှင်)</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-key absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 text-sm"></i>
+                        <input type="password" id="apiKey" required placeholder="AI Studio မှ အခမဲ့ API Key ကို ထည့်ပါ" 
+                               class="w-full pl-11 pr-4 py-3 bg-white/5 border border-white/10 rounded-xl focus:outline-none focus:border-indigo-500 transition text-sm">
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="text-sm font-medium text-gray-300 block">ဗီဒီယို အချိုးအစား (Ratio Option)</label>
+                    <div class="grid grid-cols-3 gap-3">
+                        <div>
+                            <input type="radio" id="ratioTikTok" name="videoRatio" value="tiktok" checked class="hidden">
+                            <label for="ratioTikTok" class="flex flex-col items-center justify-center p-3 bg-white/5 border border-white/10 rounded-xl cursor-pointer text-gray-400 hover:bg-white/10 transition text-center">
+                                <i class="fa-brands fa-tiktok text-xl mb-1 text-teal-400"></i>
+                                <span class="text-xs font-bold block">TikTok / Reels</span>
+                                <span class="text-[10px] opacity-60">Vertical (9:16)</span>
+                            </label>
+                        </div>
+                        <div>
+                            <input type="radio" id="ratioYouTube" name="videoRatio" value="youtube" class="hidden">
+                            <label for="ratioYouTube" class="flex flex-col items-center justify-center p-3 bg-white/5 border border-white/10 rounded-xl cursor-pointer text-gray-400 hover:bg-white/10 transition text-center">
+                                <i class="fa-brands fa-youtube text-xl mb-1 text-rose-500"></i>
+                                <span class="text-xs font-bold block">YouTube</span>
+                                <span class="text-[10px] opacity-60">Landscape (16:9)</span>
+                            </label>
+                        </div>
+                        <div>
+                            <input type="radio" id="ratioFacebook" name="videoRatio" value="facebook" class="hidden">
+                            <label for="ratioFacebook" class="flex flex-col items-center justify-center p-3 bg-white/5 border border-white/10 rounded-xl cursor-pointer text-gray-400 hover:bg-white/10 transition text-center">
+                                <i class="fa-brands fa-facebook text-xl mb-1 text-blue-500"></i>
+                                <span class="text-xs font-bold block">FB Feed</span>
+                                <span class="text-[10px] opacity-60">Square (1:1)</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="text-sm font-medium text-gray-300 block">AI ဇာတ်ကြောင်းပြောသူ အသံစတိုင် (Voice Selection)</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-microphone-lines absolute left-4 top-1/2 -translate-y-1/2 text-indigo-400 text-sm"></i>
+                        <select id="voiceStyle" class="w-full pl-11 pr-4 py-3 bg-neutral-900 border border-white/10 rounded-xl focus:outline-none focus:border-indigo-500 transition text-sm text-gray-200 cursor-pointer appearance-none">
+                            <option value="thiha_standard">🗣️ ဦးသီဟ - ယောက်ျားလေးသံ (Standard)</option>
+                            <option value="thiha_deep">🎬 ဦးသီဟ - အသံအော/ဇာတ်ရှိန်တက် (Deep Cinematic)</option>
+                            <option value="nilar_standard">👩‍💼 ဒေါ်နီလာ - မိန်းကလေးသံ (Standard)</option>
+                            <option value="nilar_fast">⚡ ဒေါ်နီလာ - သွက်လက်ချက်ချာ (Energetic / Fast)</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 text-xs pointer-events-none"></i>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="text-sm font-medium text-gray-300 block">ရုပ်ရှင်ဗီဒီယိုဖိုင် တင်ရန်</label>
+                    <div id="dropzone" class="border-2 border-dashed border-white/10 hover:border-indigo-500/50 rounded-2xl p-6 text-center cursor-pointer transition bg-white/[0.01]">
+                        <input type="file" id="videoFile" accept="video/*" required class="hidden">
+                        <i class="fa-solid fa-cloud-arrow-up text-3xl text-indigo-400 mb-2"></i>
+                        <p id="uploadText" class="text-sm text-gray-300 font-medium">ဗီဒီယိုဖိုင်ကို နှိပ်၍ ရွေးချယ်ပါ</p>
+                    </div>
+                </div>
+
+                <button type="submit" id="submitBtn" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-semibold py-4 rounded-xl shadow-lg transition flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>START AI RECAP PROCESS</span>
+                </button>
+            </form>
+
+            <div id="progressContainer" class="hidden mt-8 space-y-4 pt-6 border-t border-white/10">
+                <div class="flex justify-between items-center text-sm">
+                    <span id="statusTxt" class="text-gray-300 font-medium animate-pulse">စတင်လုပ်ဆောင်နေပါပြီ...</span>
+                    <span id="percentTxt" class="font-bold text-indigo-400 text-lg">0%</span>
+                </div>
+                <div class="w-full h-3 bg-white/5 rounded-full overflow-hidden p-[2px] border border-white/10">
+                    <div id="progressBar" class="w-0 h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 rounded-full transition-all duration-500 ease-out shadow-lg"></div>
+                </div>
+            </div>
+
+            <div id="resultBox" class="hidden mt-6 p-5 rounded-2xl text-center text-sm bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"></div>
+
+        </div>
+    </main>
+
+    <footer class="p-6 text-center text-xs text-gray-600">&copy; 2026 RECAP.AI Studio.</footer>
+
+    <script>
+        const dropzone = document.getElementById('dropzone');
+        const videoInput = document.getElementById('videoFile');
+        const uploadText = document.getElementById('uploadText');
+        const form = document.getElementById('recapForm');
+        const submitBtn = document.getElementById('submitBtn');
+        
+        const progressContainer = document.getElementById('progressContainer');
+        const progressBar = document.getElementById('progressBar');
+        const statusTxt = document.getElementById('statusTxt');
+        const percentTxt = document.getElementById('percentTxt');
+        const resultBox = document.getElementById('resultBox');
+
+        dropzone.addEventListener('click', () => videoInput.click());
+        videoInput.addEventListener('change', () => {
+            if(videoInput.files.length) uploadText.innerText = videoInput.files[0].name;
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-40');
+            resultBox.classList.add('hidden');
+            
+            progressContainer.classList.remove('hidden');
+            statusTxt.innerText = "ဗီဒီယိုဖိုင်ကို ဆာဗာသို့ စတင် Upload တင်နေပါသည်...";
+            percentTxt.innerText = "5%";
+            progressBar.style.width = "5%";
+
+            const selectedRatio = document.querySelector('input[name="videoRatio"]:checked').value;
+            const selectedVoice = document.getElementById('voiceStyle').value; // [NEW] ရွေးချယ်လိုက်သော Voice Style ကိုရယူခြင်း
+
+            const uploadData = new FormData();
+            uploadData.append('video', videoInput.files[0]);
+
+            try {
+                const uploadRes = await fetch('/upload-video', { method: 'POST', body: uploadData });
+                const uploadResult = await uploadRes.json();
+                
+                const wsProtocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
+                const ws = new WebSocket(`${wsProtocol}${window.location.host}/ws/progress`);
+
+                ws.onopen = () => {
+                    const payload = {
+                        filename: uploadResult.filename,
+                        api_key: document.getElementById('apiKey').value,
+                        ratio: selectedRatio,
+                        voice_style: selectedVoice // [NEW] Server ဆီသို့ အသံစတိုင် လှမ်းပို့ပေးခြင်း
+                    };
+                    ws.send(JSON.stringify(payload));
+                };
+
+                ws.onmessage = (event) => {
+                    const msg = JSON.parse(event.data);
+                    
+                    if (msg.percent !== undefined) {
+                        statusTxt.innerText = msg.status;
+                        percentTxt.innerText = msg.percent + "%";
+                        progressBar.style.width = msg.percent + "%";
+                    }
+                    
+                    if (msg.complete) {
+                        progressContainer.classList.add('hidden');
+                        resultBox.className = "mt-6 p-5 rounded-2xl text-center text-sm bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+                        resultBox.innerHTML = `<i class="fa-solid fa-circle-check text-xl mb-1 block"></i> <b>အောင်မြင်စွာ ထုတ်လုပ်ပြီးပါပြီ။</b><br><a href="${msg.download_url}" class="underline font-extrabold mt-2 inline-block text-base tracking-wide">ဗီဒီယိုအား ဒေါင်းလုဒ်ဆွဲရန် နှိပ်ပါ</a>`;
+                        resultBox.classList.remove('hidden');
+                        ws.close();
+                    }
+                    
+                    if (msg.error) throw new Error(msg.error);
+                };
+
+                ws.onerror = (err) => { throw new Error("WebSocket Connection Lost."); };
+
+            } catch (error) {
+                progressContainer.classList.add('hidden');
+                resultBox.className = "mt-6 p-5 rounded-2xl text-center text-sm bg-rose-500/10 text-rose-400 border border-rose-500/20";
+                resultBox.innerHTML = `<i class="fa-solid fa-circle-xmark mr-2"></i> အမှားအယွင်း: ${error.message}`;
+                resultBox.classList.remove('hidden');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-40');
+            }
+        });
+    </script>
+</body>
+</html>
